@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS AI | Client-Ready VIP Business Platform</title>
+    <style>
+        /* ================= RESET & DESIGN TOKENS ================= */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-obsidian: #05070d;
+            --surface-glass: rgba(255, 255, 255, 0.045);
+            --surface-panel: rgba(11, 16, 29, 0.92);
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --border-cyan: rgba(34, 211, 238, 0.38);
+            --border-gold: rgba(245, 197, 66, 0.58);
+            --gold: #f5c542;
+            --cyan: #22d3ee;
+            --indigo: #818cf8;
+            --emerald: #34d399;
+            --amber: #fbbf24;
+            --rose: #fb7185;
+            --text-white: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --r-sm: 10px;
+            --r-md: 16px;
+            --r-lg: 24px;
+            --shadow-vip: 0 22px 56px rgba(0, 0, 0, 0.58);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-obsidian);
+            background-image:
+                radial-gradient(ellipse 80% 50% at 18% -8%, rgba(34, 211, 238, 0.14), transparent),
+                radial-gradient(ellipse 65% 45% at 86% 12%, rgba(245, 197, 66, 0.11), transparent),
+                radial-gradient(ellipse 75% 55% at 50% 100%, rgba(99, 102, 241, 0.12), transparent);
+            background-attachment: fixed;
+            color: var(--text-white);
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ================= 3D CANVAS ================= */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .page-content { position: relative; z-index: 1; }
+        .container { width: 100%; max-width: 1220px; margin: 0 auto; padding: 0 20px; }
+
+        .glass {
+            background: var(--surface-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-vip);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #f5c542 0%, #22d3ee 52%, #a855f7 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: rgba(245, 197, 66, 0.12);
+            border: 1px solid rgba(245, 197, 66, 0.36);
+            color: var(--gold);
+        }
+
+        .pulse-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--emerald); box-shadow: 0 0 10px var(--emerald);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.55; }
+        }
+
+        /* ================= BUTTONS & INPUTS ================= */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 22px; border-radius: var(--r-sm); font-size: 14px; font-weight: 700;
+            text-decoration: none; cursor: pointer; border: none;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease, background 0.18s ease;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary {
+            background: linear-gradient(135deg, #f5c542 0%, #22d3ee 60%, #818cf8 100%);
+            color: #05070d; box-shadow: 0 10px 28px rgba(34, 211, 238, 0.24);
+        }
+        .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.06); color: var(--text-white);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+        .btn-glass:hover { background: rgba(34, 211, 238, 0.12); border-color: var(--border-cyan); }
+        .btn-danger {
+            background: rgba(251, 113, 133, 0.14); color: var(--rose);
+            border: 1px solid rgba(251, 113, 133, 0.35);
+        }
+        .btn-sm { padding: 8px 14px; font-size: 12.5px; }
+        .btn-xs { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 12.5px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+        .form-control {
+            width: 100%; background: rgba(5, 7, 13, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.14); border-radius: var(--r-sm);
+            padding: 11px 13px; color: var(--text-white); font-size: 13.5px; font-family: inherit; outline: none;
+        }
+        .form-control:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14); }
+        textarea.form-control { resize: vertical; min-height: 70px; }
+        select.form-control option { background: #0b101d; color: #f8fafc; }
+
+        /* ================= NAVBAR ================= */
+        .navbar {
+            position: sticky; top: 0; z-index: 40;
+            background: rgba(5, 7, 13, 0.78); backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 70px; gap: 12px; }
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; font-size: 19px; }
+        .logo-mark {
+            width: 35px; height: 35px; border-radius: 10px;
+            background: linear-gradient(135deg, var(--gold), var(--cyan));
+            display: flex; align-items: center; justify-content: center; color: #05070d; font-weight: 900;
+        }
+        .logo span { color: var(--cyan); }
+        .nav-links { display: flex; align-items: center; gap: 20px; }
+        .nav-links a, .nav-links button {
+            background: none; border: none; color: var(--text-muted); text-decoration: none;
+            font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+        }
+        .nav-links a:hover, .nav-links button:hover { color: #fff; }
+        .nav-actions { display: flex; align-items: center; gap: 8px; }
+        .mobile-toggle {
+            display: none; background: rgba(255,255,255,0.06); border: 1px solid var(--border-subtle);
+            color: #fff; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 18px;
+        }
+        .mobile-menu {
+            display: none; flex-direction: column; gap: 6px; padding: 14px 20px 20px;
+            background: rgba(5, 7, 13, 0.96); border-bottom: 1px solid var(--border-subtle);
+        }
+        .mobile-menu.open { display: flex; }
+        .mobile-menu a, .mobile-menu button {
+            text-align: left; background: none; border: none; color: var(--text-muted);
+            text-decoration: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; cursor: pointer;
+        }
+        .mobile-menu a:hover, .mobile-menu button:hover { background: rgba(255,255,255,0.06); color: #fff; }
+
+        /* ================= HERO ================= */
+        .hero { padding: 80px 0 54px; text-align: center; }
+        .hero h1 {
+            font-size: clamp(2.3rem, 5.8vw, 4.3rem); font-weight: 800; line-height: 1.08;
+            letter-spacing: -0.03em; margin: 20px auto 18px; max-width: 900px;
+        }
+        .hero p { color: var(--text-muted); font-size: clamp(1rem, 1.9vw, 1.15rem); max-width: 700px; margin: 0 auto 32px; }
+        .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 48px; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .stat-card { border-radius: var(--r-md); padding: 20px 16px; text-align: center; }
+        .stat-value { font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 800; }
+        .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+        /* ================= SECTIONS ================= */
+        section { padding: 78px 0; }
+        .section-head { text-align: center; max-width: 680px; margin: 0 auto 42px; }
+        .section-kicker {
+            color: var(--cyan); font-size: 12px; font-weight: 700; letter-spacing: 0.16em;
+            text-transform: uppercase; display: block; margin-bottom: 8px;
+        }
+        .section-head h2 { font-size: clamp(1.85rem, 3.8vw, 2.75rem); font-weight: 800; margin-bottom: 10px; }
+        .section-head p { color: var(--text-muted); font-size: 14.5px; }
+
+        /* ================= SUITE ================= */
+        .suite-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+        .feature-card {
+            border-radius: var(--r-lg); padding: 26px 22px; cursor: pointer;
+            display: flex; flex-direction: column; transition: transform 0.22s, border-color 0.22s;
+        }
+        .feature-card:hover { transform: translateY(-5px); border-color: var(--border-gold); }
+        .feature-icon {
+            width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center;
+            justify-content: center; font-size: 22px; margin-bottom: 18px;
+            background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.28);
+        }
+        .feature-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+        .feature-card p { color: var(--text-muted); font-size: 13.5px; flex: 1; margin-bottom: 16px; }
+        .feature-link { font-size: 12.5px; font-weight: 700; color: var(--gold); }
+
+        /* ================= ANALYZER & PROFILES ================= */
+        .profile-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 12px; padding: 14px 18px; border-radius: var(--r-md); margin-bottom: 20px;
+        }
+        .profile-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .analyzer-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 22px; align-items: stretch; }
+        .panel { border-radius: var(--r-lg); padding: 28px; }
+
+        .placeholder-state {
+            min-height: 360px; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; text-align: center; color: var(--text-muted); padding: 24px;
+        }
+        .spinner {
+            width: 44px; height: 44px; border: 4px solid rgba(255,255,255,0.12);
+            border-top-color: var(--gold); border-radius: 50%; animation: spin 0.9s linear infinite; margin-bottom: 14px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .plan-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; font-size: 13.5px;
+        }
+        .plan-card h4 { color: var(--cyan); font-size: 13.5px; margin-bottom: 5px; }
+
+        /* ================= CRM & INVOICES ================= */
+        .crm-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+        .mini-kpi { border-radius: var(--r-md); padding: 16px; }
+        .mini-kpi .k-lbl { font-size: 11.5px; color: var(--text-muted); }
+        .mini-kpi .k-val { font-size: 22px; font-weight: 800; margin-top: 3px; }
+
+        .tab-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; align-items: center; justify-content: space-between; }
+        .tab-group { display: flex; gap: 8px; }
+        .tab-btn {
+            padding: 9px 16px; border-radius: var(--r-sm); border: 1px solid var(--border-subtle);
+            background: rgba(255,255,255,0.04); color: var(--text-muted); font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+        .tab-btn.active { background: rgba(34,211,238,0.15); border-color: var(--border-cyan); color: #fff; }
+
+        .crm-layout { display: grid; grid-template-columns: 4fr 8fr; gap: 20px; align-items: start; }
+        .table-wrap { overflow-x: auto; border-radius: var(--r-md); border: 1px solid var(--border-subtle); }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        th { background: rgba(255,255,255,0.04); color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+        tr:last-child td { border-bottom: none; }
+
+        .pill {
+            display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+            cursor: pointer; border: 1px solid transparent;
+        }
+        .pill-paid { background: rgba(52,211,153,0.15); color: var(--emerald); border-color: rgba(52,211,153,0.35); }
+        .pill-pending { background: rgba(251,191,36,0.15); color: var(--amber); border-color: rgba(251,191,36,0.35); }
+        .pill-overdue { background: rgba(251,113,133,0.15); color: var(--rose); border-color: rgba(251,113,133,0.35); }
+
+        /* ================= PRICING ================= */
+        .billing-toggle { display: inline-flex; align-items: center; gap: 12px; padding: 8px 18px; border-radius: 999px; margin-top: 18px; }
+        .switch { position: relative; width: 54px; height: 28px; border-radius: 999px; background: rgba(255,255,255,0.15); border: none; cursor: pointer; }
+        .switch.active { background: linear-gradient(90deg, var(--gold), var(--cyan)); }
+        .switch-knob { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.22s; }
+        .switch.active .switch-knob { transform: translateX(26px); background: #05070d; }
+        .save-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(52,211,153,0.16); color: var(--emerald); border: 1px solid rgba(52,211,153,0.35); }
+
+        .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+        .price-card { border-radius: var(--r-lg); padding: 32px 26px; display: flex; flex-direction: column; position: relative; }
+        .price-card.vip { border: 1.5px solid var(--gold); background: linear-gradient(180deg, rgba(245,197,66,0.08), rgba(255,255,255,0.03)); }
+        .vip-ribbon {
+            position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(90deg, #f5c542, #f59e0b); color: #05070d;
+            font-size: 11px; font-weight: 800; padding: 4px 14px; border-radius: 999px; text-transform: uppercase; white-space: nowrap;
+        }
+        .price-amount { font-size: 44px; font-weight: 800; margin: 16px 0 6px; }
+        .price-amount span { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+        .price-list { list-style: none; margin: 20px 0 28px; flex: 1; display: flex; flex-direction: column; gap: 11px; font-size: 13.5px; color: #cbd5e1; }
+        .ok { color: var(--emerald); font-weight: 800; margin-right: 6px; }
+
+        .receipts-panel { margin-top: 28px; border-radius: var(--r-lg); padding: 24px; }
+
+        /* ================= FOOTER ================= */
+        footer { border-top: 1px solid rgba(255,255,255,0.08); padding: 32px 0; color: var(--text-dim); font-size: 13px; }
+        .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+
+        /* ================= MODALS ================= */
+        .modal-backdrop {
+            position: fixed; inset: 0; z-index: 60; background: rgba(2, 4, 10, 0.84);
+            backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 18px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-dialog {
+            width: 100%; max-width: 580px; border-radius: var(--r-lg); padding: 30px;
+            background: var(--surface-panel); border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.78); position: relative; max-height: 92vh; overflow-y: auto;
+        }
+        .modal-close {
+            position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%;
+            border: none; background: rgba(255,255,255,0.09); color: var(--text-muted); font-size: 18px; cursor: pointer;
+        }
+        .modal-close:hover { background: rgba(255,255,255,0.18); color: #fff; }
+
+        .pay-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+        .pay-tab {
+            padding: 11px 8px; border-radius: var(--r-sm); background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1; font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+        .pay-tab.active { border-color: var(--cyan); background: rgba(34,211,238,0.15); color: #fff; }
+        .summary-box {
+            display: flex; justify-content: space-between; align-items: center; padding: 14px 16px;
+            border-radius: var(--r-sm); background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); margin-bottom: 16px;
+        }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .err-text { color: var(--rose); font-size: 12px; margin-top: 6px; font-weight: 600; }
+        .note-box {
+            background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.28);
+            border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: #cbd5e1; margin-bottom: 14px;
+        }
+
+        /* ================= FLOATING AI CHATBOT ================= */
+        .chat-fab {
+            position: fixed; bottom: 22px; right: 22px; z-index: 50; width: 60px; height: 60px; border-radius: 50%;
+            border: none; background: linear-gradient(135deg, #f5c542 0%, #22d3ee 60%, #818cf8 100%);
+            color: #05070d; font-size: 24px; cursor: pointer; box-shadow: 0 10px 32px rgba(34,211,238,0.42);
+        }
+        .chat-drawer {
+            position: fixed; bottom: 94px; right: 22px; z-index: 55; width: min(390px, calc(100vw - 32px));
+            height: 520px; max-height: 78vh; border-radius: 22px; background: rgba(9, 13, 24, 0.97);
+            backdrop-filter: blur(20px); border: 1px solid rgba(34,211,238,0.38);
+            box-shadow: 0 24px 64px rgba(0,0,0,0.82); display: none; flex-direction: column; overflow: hidden;
+        }
+        .chat-drawer.open { display: flex; }
+        .chat-head { padding: 13px 16px; background: rgba(255,255,255,0.04); border-bottom: 1px solid rgba(255,255,255,0.09); display: flex; justify-content: space-between; align-items: center; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; }
+        .msg { max-width: 86%; padding: 10px 13px; border-radius: 15px; line-height: 1.5; word-wrap: break-word; }
+        .msg.bot { align-self: flex-start; background: rgba(255,255,255,0.08); color: #e2e8f0; border-top-left-radius: 4px; }
+        .msg.user { align-self: flex-end; background: linear-gradient(135deg, #22d3ee, #818cf8); color: #05070d; font-weight: 600; border-top-right-radius: 4px; }
+        .quick-chips { display: flex; gap: 7px; padding: 8px 12px; overflow-x: auto; border-top: 1px solid rgba(255,255,255,0.07); }
+        .chip { flex-shrink: 0; padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(34,211,238,0.12); border: 1px solid rgba(34,211,238,0.32); color: var(--cyan); cursor: pointer; }
+        .chat-form { display: flex; gap: 8px; padding: 11px; border-top: 1px solid rgba(255,255,255,0.09); background: rgba(5,7,13,0.92); }
+        .chat-form input { flex: 1; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 13px; outline: none; }
+
+        /* Toast */
+        .toast {
+            position: fixed; top: 84px; right: 22px; z-index: 80; padding: 12px 18px; border-radius: 12px;
+            background: rgba(11, 16, 29, 0.96); border: 1px solid var(--emerald); color: #fff; font-size: 13px; font-weight: 600;
+            box-shadow: 0 14px 36px rgba(0,0,0,0.6); display: none;
+        }
+        .toast.show { display: block; }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 1020px) {
+            .suite-grid { grid-template-columns: repeat(2, 1fr); }
+            .pricing-grid { grid-template-columns: 1fr; max-width: 440px; margin: 0 auto; }
+            .analyzer-grid, .crm-layout { grid-template-columns: 1fr; }
+            .stats-grid, .crm-summary { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 780px) {
+            .nav-links, .nav-actions { display: none; }
+            .mobile-toggle { display: inline-flex; }
+            section { padding: 58px 0; }
+            .panel { padding: 20px; }
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #print-receipt-area, #print-receipt-area * { visibility: visible; }
+            #print-receipt-area { position: fixed; inset: 0; background: #fff; color: #000; padding: 32px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div id="toast" class="toast"></div>
+
+    <div class="page-content">
+        <!-- ================= 1. TOP NAVIGATION ================= -->
+        <header class="navbar">
+            <div class="container nav-inner">
+                <a href="#home" class="logo">
+                    <div class="logo-mark">N</div>
+                    NEXUS <span>AI</span>
+                </a>
+
+                <nav class="nav-links">
+                    <a href="#suite">Suite</a>
+                    <a href="#analyzer">Analyzer</a>
+                    <a href="#crm">CRM &amp; Invoices</a>
+                    <a href="#pricing">Plans</a>
+                    <button type="button" onclick="openModal('handover-modal')">Client Handover</button>
+                </nav>
+
+                <div class="nav-actions">
+                    <button type="button" class="btn btn-glass btn-sm" onclick="openModal('settings-modal')">Settings</button>
+                    <button type="button" id="auth-nav-btn" class="btn btn-glass btn-sm" onclick="openModal('auth-modal')">Account</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openChat()">AI Assistant</button>
+                </div>
+
+                <button type="button" class="mobile-toggle" onclick="toggleMobileMenu()" aria-label="Toggle Menu">☰</button>
+            </div>
+            <div id="mobile-menu" class="mobile-menu">
+                <a href="#suite" onclick="toggleMobileMenu()">Suite</a>
+                <a href="#analyzer" onclick="toggleMobileMenu()">Analyzer</a>
+                <a href="#crm" onclick="toggleMobileMenu()">CRM &amp; Invoices</a>
+                <a href="#pricing" onclick="toggleMobileMenu()">Plans</a>
+                <button type="button" onclick="toggleMobileMenu(); openModal('handover-modal');">Client Handover</button>
+                <button type="button" onclick="toggleMobileMenu(); openModal('settings-modal');">Settings (API Key)</button>
+                <button type="button" onclick="toggleMobileMenu(); openModal('auth-modal');">Account / Sign In</button>
+            </div>
+        </header>
+
+        <!-- ================= 2. HERO SECTION ================= -->
+        <section id="home" class="hero">
+            <div class="container">
+                <div class="badge">
+                    <span class="pulse-dot"></span>
+                    <span id="session-badge">Client-Ready Workspace • Ready for Deployment</span>
+                </div>
+
+                <h1><span class="gradient-text">NEXUS AI</span> Business OS</h1>
+                <p>
+                    Complete luxury business platform built for client handover, live deployment, and resale. Manage multi-business growth plans, clients, invoices, global subscriptions, and an AI advisor in one place.
+                </p>
+
+                <div class="hero-cta">
+                    <a href="#analyzer" class="btn btn-primary">Open My Business Analyzer →</a>
+                    <button type="button" class="btn btn-glass" onclick="openChat()">✨ Launch AI Assistant</button>
+                    <button type="button" class="btn btn-glass" onclick="openModal('handover-modal')">Handover &amp; Export</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="glass stat-card">
+                        <div class="stat-value" id="stat-profiles">0</div>
+                        <div class="stat-label">Saved Business Profiles</div>
+                    </div>
+                    <div class="glass stat-card">
+                        <div class="stat-value" style="color:var(--gold);" id="stat-revenue">$0</div>
+                        <div class="stat-label">Paid Invoice Volume</div>
+                    </div>
+                    <div class="glass stat-card">
+                        <div class="stat-value" style="color:var(--cyan);" id="stat-clients">0</div>
+                        <div class="stat-label">Active CRM Clients</div>
+                    </div>
+                    <div class="glass stat-card">
+                        <div class="stat-value" style="color:var(--emerald);" id="stat-receipts">0</div>
+                        <div class="stat-label">VIP Receipts Issued</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 3. VIP BUSINESS SUITE ================= -->
+        <section id="suite">
+            <div class="container">
+                <div class="section-head">
+                    <span class="section-kicker">Core Capabilities</span>
+                    <h2>VIP Business Suite</h2>
+                    <p>Click any module to inspect deliverables and launch a tailored workflow inside the AI Assistant.</p>
+                </div>
+                <div class="suite-grid" id="suite-grid"></div>
+            </div>
+        </section>
+
+        <!-- ================= 4. MULTI-BUSINESS PROFILES & ANALYZER ================= -->
+        <section id="analyzer">
+            <div class="container">
+                <div class="section-head">
+                    <span class="section-kicker">Multi-Business Workspace</span>
+                    <h2>My Business Analyzer</h2>
+                    <p>Switch between saved business profiles, export/import JSON backups, and generate instant growth plans with optional Gemini API key support.</p>
+                </div>
+
+                <div class="glass profile-bar">
+                    <div class="profile-controls">
+                        <label for="profile-select" style="font-size:12.5px; font-weight:700; color:var(--gold);">Active Profile:</label>
+                        <select id="profile-select" class="form-control" style="width:auto; min-width:210px;" onchange="switchProfile(this.value)"></select>
+                        <button type="button" class="btn btn-glass btn-sm" onclick="createNewProfile()">+ New Profile</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteActiveProfile()">Delete</button>
+                    </div>
+                    <div class="profile-controls">
+                        <button type="button" class="btn btn-glass btn-sm" onclick="exportProfilesJSON()">Export Profiles JSON</button>
+                        <label class="btn btn-glass btn-sm" style="margin:0;">
+                            Import JSON
+                            <input type="file" accept=".json" class="hidden" onchange="importProfilesJSON(event)">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="analyzer-grid">
+                    <div class="glass panel">
+                        <form id="analyzer-form">
+                            <div class="form-group">
+                                <label for="an-name">Business Name</label>
+                                <input id="an-name" class="form-control" type="text" required placeholder="e.g., Aurelia Atelier">
+                            </div>
+                            <div class="form-group">
+                                <label for="an-industry">Industry / Niche</label>
+                                <input id="an-industry" class="form-control" type="text" required placeholder="e.g., Luxury E-Commerce, Clinic, Agency">
+                            </div>
+                            <div class="form-group">
+                                <label for="an-products">Products or Services</label>
+                                <textarea id="an-products" class="form-control" required placeholder="Describe core offers and price tiers..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="an-goal">Primary Growth Goal</label>
+                                <textarea id="an-goal" class="form-control" required placeholder="e.g., Increase recurring retainers by 35%"></textarea>
+                            </div>
+                            <div class="row-2" style="gap:10px;">
+                                <button type="submit" id="an-btn" class="btn btn-primary">✨ Generate Plan</button>
+                                <button type="button" class="btn btn-glass" onclick="saveProfileOnly()">Save Profile</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="glass panel" style="border-color:rgba(245,197,66,0.22);">
+                        <div id="an-placeholder" class="placeholder-state">
+                            <div style="font-size:38px; margin-bottom:12px;">🧭</div>
+                            <h3 style="color:#fff; margin-bottom:6px;">Executive Growth Blueprint</h3>
+                            <p style="max-width:340px; font-size:13.5px;">Save or analyze a business profile to generate a 4-part roadmap. Works offline out of the box and upgrades automatically when a Gemini API key is configured in Settings.</p>
+                        </div>
+
+                        <div id="an-loading" class="placeholder-state hidden">
+                            <div class="spinner"></div>
+                            <h3 style="color:#fff;">Synthesizing Strategy...</h3>
+                        </div>
+
+                        <div id="an-result" class="hidden">
+                            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding-bottom:14px; margin-bottom:16px; border-bottom:1px solid rgba(255,255,255,0.1);">
+                                <div>
+                                    <div id="an-mode-tag" style="font-size:11px; color:var(--gold); font-weight:700; text-transform:uppercase;"></div>
+                                    <h3 id="an-result-title" style="font-size:19px; font-weight:800;"></h3>
+                                </div>
+                                <button type="button" class="btn btn-glass btn-sm" onclick="discussActiveProfile()">Ask AI About This</button>
+                            </div>
+                            <div id="an-result-body"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 5. CRM / CLIENTS & INVOICES ================= -->
+        <section id="crm">
+            <div class="container">
+                <div class="section-head">
+                    <span class="section-kicker">Operations Hub</span>
+                    <h2>CRM, Clients &amp; Invoices</h2>
+                    <p>Add, edit, filter, toggle invoice statuses, inspect totals, and export CSV reports for accounting or client handover.</p>
+                </div>
+
+                <div class="crm-summary">
+                    <div class="glass mini-kpi"><div class="k-lbl">Total Clients</div><div class="k-val" id="kpi-clients">0</div></div>
+                    <div class="glass mini-kpi"><div class="k-lbl">Paid Invoices</div><div class="k-val" style="color:var(--emerald);" id="kpi-paid">$0</div></div>
+                    <div class="glass mini-kpi"><div class="k-lbl">Pending Balance</div><div class="k-val" style="color:var(--amber);" id="kpi-pending">$0</div></div>
+                    <div class="glass mini-kpi"><div class="k-lbl">Overdue Amount</div><div class="k-val" style="color:var(--rose);" id="kpi-overdue">$0</div></div>
+                </div>
+
+                <div class="tab-bar">
+                    <div class="tab-group">
+                        <button type="button" id="tab-clients" class="tab-btn active" onclick="switchCrmTab('clients')">Clients</button>
+                        <button type="button" id="tab-invoices" class="tab-btn" onclick="switchCrmTab('invoices')">Invoices</button>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                        <input id="crm-search" class="form-control" style="width:200px; padding:8px 12px;" placeholder="Search records..." oninput="renderCrm()">
+                        <select id="crm-filter" class="form-control" style="width:140px; padding:8px 12px;" onchange="renderCrm()">
+                            <option value="all">All Statuses</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Overdue">Overdue</option>
+                        </select>
+                        <button type="button" class="btn btn-glass btn-sm" onclick="exportCrmCSV()">Export CSV</button>
+                    </div>
+                </div>
+
+                <div class="crm-layout">
+                    <!-- Client Form -->
+                    <form id="client-form" class="glass panel">
+                        <h3 id="client-form-title" style="font-size:17px; font-weight:800; margin-bottom:14px;">Add Client</h3>
+                        <input type="hidden" id="client-edit-id">
+                        <div class="form-group"><label>Client / Company</label><input id="cl-name" class="form-control" required placeholder="e.g., Horizon Retail"></div>
+                        <div class="form-group"><label>Email</label><input id="cl-email" class="form-control" type="email" required placeholder="billing@horizon.com"></div>
+                        <div class="row-2">
+                            <div class="form-group"><label>Retainer / Value ($)</label><input id="cl-value" class="form-control" type="number" min="0" step="0.01" required placeholder="1500"></div>
+                            <div class="form-group">
+                                <label>Status</label>
+                                <select id="cl-status" class="form-control">
+                                    <option value="Paid">Paid</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Overdue">Overdue</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row-2" style="gap:10px;">
+                            <button type="submit" class="btn btn-primary btn-sm">Save Client</button>
+                            <button type="button" class="btn btn-glass btn-sm" onclick="resetClientForm()">Clear</button>
+                        </div>
+                    </form>
+
+                    <!-- Invoice Form -->
+                    <form id="invoice-form" class="glass panel hidden">
+                        <h3 id="invoice-form-title" style="font-size:17px; font-weight:800; margin-bottom:14px;">Create Invoice</h3>
+                        <input type="hidden" id="invoice-edit-id">
+                        <div class="form-group"><label>Client Name</label><input id="inv-client" class="form-control" required placeholder="e.g., Horizon Retail"></div>
+                        <div class="form-group"><label>Service / Item</label><input id="inv-item" class="form-control" required placeholder="e.g., Q1 Growth Retainer"></div>
+                        <div class="row-2">
+                            <div class="form-group"><label>Amount ($)</label><input id="inv-amount" class="form-control" type="number" min="1" step="0.01" required placeholder="2400"></div>
+                            <div class="form-group">
+                                <label>Status</label>
+                                <select id="inv-status" class="form-control">
+                                    <option value="Pending">Pending</option>
+                                    <option value="Paid">Paid</option>
+                                    <option value="Overdue">Overdue</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row-2" style="gap:10px;">
+                            <button type="submit" class="btn btn-primary btn-sm">Save Invoice</button>
+                            <button type="button" class="btn btn-glass btn-sm" onclick="resetInvoiceForm()">Clear</button>
+                        </div>
+                    </form>
+
+                    <!-- Table -->
+                    <div class="glass table-wrap">
+                        <table id="crm-table">
+                            <thead id="crm-thead"></thead>
+                            <tbody id="crm-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 6. SUBSCRIPTIONS & RECEIPTS ================= -->
+        <section id="pricing">
+            <div class="container">
+                <div class="section-head">
+                    <span class="section-kicker">Membership &amp; Billing</span>
+                    <h2>VIP Subscription Plans</h2>
+                    <p>Checkout with PayPal, Google Pay, or MasterCard. Includes Luhn card validation, saved receipt history, and print/download support.</p>
+                    <div class="glass billing-toggle">
+                        <span id="lbl-monthly" style="font-size:13.5px; font-weight:700; color:#fff;">Monthly</span>
+                        <button type="button" id="billing-switch" class="switch" onclick="toggleBilling()" aria-label="Toggle Annual Billing"><div class="switch-knob"></div></button>
+                        <span id="lbl-annual" style="font-size:13.5px; font-weight:700; color:var(--text-muted); display:inline-flex; align-items:center; gap:7px;">Annual <span class="save-pill">Save 20%</span></span>
+                    </div>
+                </div>
+
+                <div class="pricing-grid">
+                    <div class="glass price-card">
+                        <h3 style="font-size:20px; font-weight:800;">Starter</h3>
+                        <p style="font-size:13px; color:var(--text-muted);">For solo founders launching a brand.</p>
+                        <div class="price-amount" id="price-Starter">$29<span>/mo</span></div>
+                        <ul class="price-list">
+                            <li><span class="ok">✓</span> Up to 5 Business Profiles</li>
+                            <li><span class="ok">✓</span> CRM &amp; Invoice CSV Export</li>
+                            <li><span class="ok">✓</span> Workspace-Aware AI Assistant</li>
+                        </ul>
+                        <button type="button" class="btn btn-glass" onclick="openCheckout('Starter')">Select Starter</button>
+                    </div>
+
+                    <div class="glass price-card vip">
+                        <div class="vip-ribbon">VIP Resale Favorite</div>
+                        <h3 style="font-size:22px; font-weight:800;">Growth VIP</h3>
+                        <p style="font-size:13px; color:rgba(245,197,66,0.88);">For agencies &amp; scaling businesses.</p>
+                        <div class="price-amount" id="price-Growth VIP" style="color:var(--gold);">$79<span>/mo</span></div>
+                        <ul class="price-list">
+                            <li><span class="ok" style="color:var(--gold);">✓</span> Unlimited Business Profiles</li>
+                            <li><span class="ok" style="color:var(--gold);">✓</span> Priority AI Growth Blueprints</li>
+                            <li><span class="ok" style="color:var(--gold);">✓</span> PayPal, Google Pay &amp; MasterCard</li>
+                            <li><span class="ok" style="color:var(--gold);">✓</span> Full JSON &amp; Handover Backups</li>
+                        </ul>
+                        <button type="button" class="btn btn-primary" onclick="openCheckout('Growth VIP')">Upgrade to Growth VIP</button>
+                    </div>
+
+                    <div class="glass price-card">
+                        <h3 style="font-size:20px; font-weight:800;">Enterprise</h3>
+                        <p style="font-size:13px; color:var(--text-muted);">For multi-entity organizations.</p>
+                        <div class="price-amount" id="price-Enterprise">$199<span>/mo</span></div>
+                        <ul class="price-list">
+                            <li><span class="ok" style="color:var(--indigo);">✓</span> White-Label Handover Ready</li>
+                            <li><span class="ok" style="color:var(--indigo);">✓</span> Custom API Key Configuration</li>
+                            <li><span class="ok" style="color:var(--indigo);">✓</span> Printable Audit Receipts</li>
+                        </ul>
+                        <button type="button" class="btn btn-glass" onclick="openCheckout('Enterprise')">Select Enterprise</button>
+                    </div>
+                </div>
+
+                <div class="glass receipts-panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <h3 style="font-size:17px; font-weight:800;">Saved Subscription Receipts</h3>
+                        <span style="font-size:12px; color:var(--text-muted);">Click View / Print on any receipt</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Receipt ID</th><th>Date</th><th>Plan</th><th>Method</th><th>Amount</th><th>Action</th></tr>
+                            </thead>
+                            <tbody id="receipts-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= FOOTER ================= -->
+        <footer>
+            <div class="container footer-inner">
+                <div style="font-weight:700; color:#e2e8f0;">NEXUS AI • Client-Ready Business Edition</div>
+                <div style="display:flex; gap:14px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-glass btn-xs" onclick="openModal('handover-modal')">Client Handover Guide</button>
+                    <button type="button" class="btn btn-glass btn-xs" onclick="openModal('settings-modal')">API Settings</button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+    <!-- Suite Detail Modal -->
+    <div id="feature-modal" class="modal-backdrop">
+        <div class="modal-dialog">
+            <button type="button" class="modal-close" onclick="closeModal('feature-modal')">×</button>
+            <div id="fm-icon" class="feature-icon"></div>
+            <h3 id="fm-title" style="font-size:22px; font-weight:800; margin-bottom:8px;"></h3>
+            <p id="fm-desc" style="color:var(--text-muted); font-size:14px; margin-bottom:16px;"></p>
+            <ul id="fm-list" class="price-list" style="margin:0 0 22px;"></ul>
+            <div class="row-2">
+                <button type="button" class="btn btn-primary" onclick="tryFeatureInChat()">Ask AI Assistant</button>
+                <button type="button" class="btn btn-glass" onclick="closeModal('feature-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account / Auth Modal -->
+    <div id="auth-modal" class="modal-backdrop">
+        <div class="modal-dialog">
+            <button type="button" class="modal-close" onclick="closeModal('auth-modal')">×</button>
+            <h3 style="font-size:21px; font-weight:800; margin-bottom:6px;">Account &amp; Workspace Session</h3>
+            <div class="note-box">
+                <strong>Production Note:</strong> This build uses local browser storage for client demo &amp; resale preview. Production deployments must connect backend authentication, password hashing, and server sessions.
+            </div>
+
+            <div id="auth-signed-in" class="hidden" style="margin-bottom:16px; padding:14px; border-radius:12px; background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.35);">
+                <div style="font-size:13px;">Signed in as <strong id="auth-user-display"></strong></div>
+                <button type="button" class="btn btn-danger btn-sm" style="margin-top:10px;" onclick="signOutUser()">Sign Out</button>
+            </div>
+
+            <form id="auth-form">
+                <div class="form-group"><label>Operator / Client Name</label><input id="auth-name" class="form-control" required placeholder="e.g., Sophia Vance"></div>
+                <div class="form-group"><label>Email Address</label><input id="auth-email" class="form-control" type="email" required placeholder="sophia@brand.com"></div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Save Demo Session</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal (Optional Gemini API Key) -->
+    <div id="settings-modal" class="modal-backdrop">
+        <div class="modal-dialog">
+            <button type="button" class="modal-close" onclick="closeModal('settings-modal')">×</button>
+            <h3 style="font-size:21px; font-weight:800; margin-bottom:6px;">Workspace Settings</h3>
+            <div class="note-box">
+                <strong>Security Note:</strong> Optional Gemini API keys entered here are stored locally in this browser only. For public/resale production apps, route AI calls through a backend proxy so keys are never exposed client-side.
+            </div>
+            <form id="settings-form">
+                <div class="form-group">
+                    <label for="cfg-gemini-key">Optional Gemini API Key</label>
+                    <input id="cfg-gemini-key" class="form-control" type="password" placeholder="AIza... (leave blank for built-in offline engine)">
+                </div>
+                <div class="row-2">
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                    <button type="button" class="btn btn-glass" onclick="clearGeminiKey()">Clear Key</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="modal-backdrop">
+        <div class="modal-dialog">
+            <button type="button" class="modal-close" onclick="closeModal('checkout-modal')">×</button>
+
+            <div id="co-form-view">
+                <h3 style="font-size:21px; font-weight:800; margin-bottom:4px;">Subscription Checkout</h3>
+                <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">Client-side validation &amp; receipt generator. Connect server-side payment webhooks for live charges.</p>
+
+                <div class="summary-box">
+                    <div>
+                        <div id="co-plan" style="font-size:16px; font-weight:800;">Growth VIP</div>
+                        <div id="co-cycle" style="font-size:11.5px; color:var(--emerald);">Monthly Billing</div>
+                    </div>
+                    <div id="co-price" style="font-size:24px; font-weight:800; color:var(--gold);">$79.00</div>
+                </div>
+
+                <div class="pay-tabs">
+                    <button type="button" class="pay-tab active" data-method="PayPal" onclick="selectPayMethod(this)">PayPal</button>
+                    <button type="button" class="pay-tab" data-method="Google Pay" onclick="selectPayMethod(this)">Google Pay</button>
+                    <button type="button" class="pay-tab" data-method="MasterCard" onclick="selectPayMethod(this)">MasterCard</button>
+                </div>
+
+                <form id="checkout-form">
+                    <div id="co-wallet-fields">
+                        <div class="form-group">
+                            <label id="co-wallet-label">PayPal Email</label>
+                            <input id="co-wallet-email" class="form-control" type="email" required placeholder="billing@company.com">
+                        </div>
+                    </div>
+
+                    <div id="co-card-fields" class="hidden">
+                        <div class="form-group"><label>Cardholder Name</label><input id="co-card-name" class="form-control" placeholder="Cardholder Name"></div>
+                        <div class="form-group"><label>MasterCard Number (Luhn Verified)</label><input id="co-card-num" class="form-control" placeholder="5412 7512 3412 3456" maxlength="19"></div>
+                        <div class="row-2">
+                            <div class="form-group"><label>Expiry (MM/YY)</label><input id="co-card-exp" class="form-control" placeholder="08/29" maxlength="5"></div>
+                            <div class="form-group"><label>CVC</label><input id="co-card-cvc" class="form-control" placeholder="412" maxlength="4"></div>
+                        </div>
+                    </div>
+
+                    <div id="co-error" class="err-text hidden"></div>
+                    <button type="submit" id="co-submit-btn" class="btn btn-primary" style="width:100%; margin-top:8px;">Pay with PayPal</button>
+                </form>
+            </div>
+
+            <div id="co-processing" class="hidden" style="text-align:center; padding:36px 10px;">
+                <div class="spinner" style="margin:0 auto 14px;"></div>
+                <h3>Verifying &amp; Issuing Receipt...</h3>
+            </div>
+
+            <div id="co-receipt-view" class="hidden">
+                <div id="print-receipt-area" class="summary-box" style="flex-direction:column; align-items:flex-start; gap:8px; font-size:13.5px;">
+                    <div style="font-size:16px; font-weight:800; color:var(--gold);">NEXUS AI — Official Receipt</div>
+                    <div>Receipt ID: <strong id="rc-id"></strong></div>
+                    <div>Date: <strong id="rc-date"></strong></div>
+                    <div>Plan: <strong id="rc-plan"></strong></div>
+                    <div>Payment Method: <strong id="rc-method"></strong></div>
+                    <div>Amount: <strong id="rc-amount"></strong></div>
+                </div>
+                <div class="row-2">
+                    <button type="button" class="btn btn-glass" onclick="window.print()">Print / Save PDF</button>
+                    <button type="button" class="btn btn-primary" onclick="closeModal('checkout-modal')">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client Handover & Deployment Modal -->
+    <div id="handover-modal" class="modal-backdrop">
+        <div class="modal-dialog">
+            <button type="button" class="modal-close" onclick="closeModal('handover-modal')">×</button>
+            <h3 style="font-size:21px; font-weight:800; margin-bottom:6px;">Client Handover &amp; Deployment</h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Everything needed to deploy a live link, hand over to a client, or upgrade for production resale.</p>
+
+            <div class="plan-card">
+                <h4>1. Live Link Deployment Checklist</h4>
+                <p>• <strong>GitHub Pages:</strong> Upload <code>nexus-ai.html</code> (or rename to <code>index.html</code>) to a repo and enable Pages.<br>• <strong>Netlify / Vercel:</strong> Drag-and-drop the single HTML file for instant HTTPS hosting.<br>• <strong>Custom Domain:</strong> Point A/CNAME records to your host and force HTTPS.</p>
+            </div>
+
+            <div class="plan-card">
+                <h4>2. Production Upgrade Path</h4>
+                <p>• <strong>Backend Proxy:</strong> Move Gemini API calls to a server endpoint so keys stay secret.<br>• <strong>Payment Webhooks:</strong> Replace simulated checkout with server-verified Stripe/PayPal webhooks.<br>• <strong>Database &amp; Auth:</strong> Migrate <code>localStorage</code> records to PostgreSQL/Supabase with RBAC.</p>
+            </div>
+
+            <div class="row-2" style="margin-top:14px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="exportFullWorkspace()">Export Full Backup (.json)</button>
+                <button type="button" class="btn btn-glass btn-sm" onclick="document.getElementById('full-restore-input').click()">Import Backup (.json)</button>
+                <input id="full-restore-input" type="file" accept=".json" class="hidden" onchange="importFullWorkspace(event)">
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" style="width:100%; margin-top:10px;" onclick="resetDemoData()">Reset All Demo Data</button>
+        </div>
+    </div>
+
+    <!-- ================= FLOATING AI ASSISTANT ================= -->
+    <button type="button" class="chat-fab" onclick="toggleChat()" aria-label="Open AI Assistant">✨</button>
+    <div id="chat-drawer" class="chat-drawer">
+        <div class="chat-head">
+            <div>
+                <div style="font-size:14px; font-weight:800;">NEXUS AI Assistant</div>
+                <div id="chat-context-lbl" style="font-size:11px; color:var(--emerald);">● Workspace-Aware</div>
+            </div>
+            <button type="button" class="modal-close" style="position:static;" onclick="closeChat()">×</button>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+            <div class="msg bot">Ready to help with strategy, pricing, client retention, and invoice follow-ups based on your active business profile.</div>
+        </div>
+        <div class="quick-chips">
+            <button type="button" class="chip" onclick="sendQuick('Summarize my active business & KPIs')">My KPIs</button>
+            <button type="button" class="chip" onclick="sendQuick('Draft a polite overdue invoice reminder')">Invoice reminder</button>
+            <button type="button" class="chip" onclick="sendQuick('Give me 3 high-ROI campaign ideas')">Campaign ideas</button>
+        </div>
+        <form id="chat-form" class="chat-form">
+            <input id="chat-input" type="text" placeholder="Ask about your business..." autocomplete="off">
+            <button type="submit" class="btn btn-primary btn-sm">Send</button>
+        </form>
+    </div>
+
+    <script>
+        /* ================= 3D WIREFRAME & PARTICLE BACKGROUND ================= */
+        (function init3D() {
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d');
+            let w, h, mx = 0, my = 0, tx = 0, ty = 0;
+
+            function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+            window.addEventListener('resize', resize);
+            resize();
+            window.addEventListener('mousemove', e => { tx = (e.clientX / w - 0.5) * 2; ty = (e.clientY / h - 0.5) * 2; });
+
+            const phi = (1 + Math.sqrt(5)) / 2;
+            const verts = [
+                [-1,phi,0],[1,phi,0],[-1,-phi,0],[1,-phi,0],[0,-1,phi],[0,1,phi],
+                [0,-1,-phi],[0,1,-phi],[phi,0,-1],[phi,0,1],[-phi,0,-1],[-phi,0,1]
+            ];
+            const edges = [
+                [0,11],[0,5],[0,1],[0,7],[0,10],[1,5],[5,11],[11,10],[10,7],[7,1],
+                [3,9],[3,4],[3,2],[3,6],[3,8],[4,9],[2,4],[6,2],[8,6],[9,8],
+                [4,5],[5,9],[9,1],[1,8],[8,7],[7,6],[6,10],[10,2],[2,11],[11,4]
+            ];
+            const dots = Array.from({ length: 65 }, () => ({
+                x: Math.random() * w, y: Math.random() * h,
+                vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+                r: Math.random() * 1.8 + 0.8
+            }));
+            let ax = 0, ay = 0;
+
+            function frame() {
+                ctx.clearRect(0, 0, w, h);
+                mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
+
+                dots.forEach((d, i) => {
+                    d.x += d.vx; d.y += d.vy;
+                    if (d.x < 0 || d.x > w) d.vx *= -1;
+                    if (d.y < 0 || d.y > h) d.vy *= -1;
+                    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                    ctx.fillStyle = i % 3 === 0 ? 'rgba(245,197,66,0.55)' : 'rgba(34,211,238,0.55)';
+                    ctx.fill();
+                });
+
+                ax += 0.003; ay += 0.0045;
+                const scale = Math.min(w, h) * 0.21;
+                const cx = w * 0.5 + mx * 30, cy = h * 0.42 + my * 22;
+                const proj = verts.map(([x, y, z]) => {
+                    const x1 = x * Math.cos(ay + mx * 0.5) - z * Math.sin(ay + mx * 0.5);
+                    const z1 = z * Math.cos(ay + mx * 0.5) + x * Math.sin(ay + mx * 0.5);
+                    const y1 = y * Math.cos(ax + my * 0.5) - z1 * Math.sin(ax + my * 0.5);
+                    const z2 = z1 * Math.cos(ax + my * 0.5) + y * Math.sin(ax + my * 0.5);
+                    const f = 4.2 / (4.2 + z2);
+                    return { x: cx + x1 * scale * f, y: cy + y1 * scale * f };
+                });
+
+                ctx.lineWidth = 1.2;
+                edges.forEach(([a, b], i) => {
+                    ctx.beginPath(); ctx.moveTo(proj[a].x, proj[a].y); ctx.lineTo(proj[b].x, proj[b].y);
+                    ctx.strokeStyle = i % 3 === 0 ? 'rgba(245,197,66,0.25)' : 'rgba(34,211,238,0.2)';
+                    ctx.stroke();
+                });
+                requestAnimationFrame(frame);
+            }
+            frame();
+        })();
+
+        /* ================= STATE & STORAGE ================= */
+        const STORAGE_KEY = 'nexus_ai_workspace_v1';
+
+        function defaultState() {
+            return {
+                session: null,
+                geminiKey: '',
+                activeProfileId: 'prof-1',
+                profiles: [
+                    {
+                        id: 'prof-1',
+                        name: 'Aurelia Atelier',
+                        industry: 'Luxury E-Commerce',
+                        products: 'Bespoke outerwear, limited capsule drops, VIP styling',
+                        goal: 'Increase repeat customer orders by 35% this quarter',
+                        planHtml: ''
+                    }
+                ],
+                clients: [
+                    { id: 'cl-1', name: 'Horizon Retail', email: 'billing@horizon.com', value: 2400, status: 'Paid' },
+                    { id: 'cl-2', name: 'Solstice Media', email: 'ap@solstice.io', value: 1850, status: 'Pending' }
+                ],
+                invoices: [
+                    { id: 'inv-1', client: 'Horizon Retail', item: 'Brand Growth Retainer', amount: 2400, status: 'Paid' },
+                    { id: 'inv-2', client: 'Solstice Media', item: 'Campaign Audit', amount: 950, status: 'Overdue' }
+                ],
+                receipts: []
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return defaultState();
+                return Object.assign(defaultState(), JSON.parse(raw));
+            } catch {
+                return defaultState();
+            }
+        }
+
+        let state = loadState();
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+            renderAll();
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => t.classList.remove('show'), 2800);
+        }
+
+        function openModal(id) {
+            if (id === 'auth-modal') syncAuthModal();
+            if (id === 'settings-modal') document.getElementById('cfg-gemini-key').value = state.geminiKey || '';
+            document.getElementById(id).classList.add('open');
+        }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+        function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('open'); }
+
+        /* ================= SUITE CARDS ================= */
+        const suiteItems = [
+            { icon: '🧭', title: 'Business Analyzer', desc: 'Generate structured positioning, acquisition, marketing, and 30-day roadmaps per client profile.', perks: ['Multi-profile switching', 'JSON export & import', 'Optional Gemini API upgrade'] },
+            { icon: '👥', title: 'CRM & Retainers', desc: 'Track accounts, retainer values, contact emails, and relationship health with instant search.', perks: ['Inline editing', 'Status filtering', 'Accounting CSV export'] },
+            { icon: '🧾', title: 'Smart Invoices', desc: 'Issue invoices, toggle Paid/Pending/Overdue statuses, and monitor cashflow KPIs in real time.', perks: ['Live KPI rollups', 'One-click status cycle', 'CSV ledger download'] },
+            { icon: '💳', title: 'VIP Billing & Receipts', desc: 'Support PayPal, Google Pay, and MasterCard checkouts with Luhn validation and printable receipts.', perks: ['Monthly & Annual toggle', 'Saved receipt ledger', 'Print / Save PDF view'] }
+        ];
+        let activeSuiteTitle = '';
+
+        function renderSuite() {
+            const grid = document.getElementById('suite-grid');
+            grid.innerHTML = suiteItems.map((s, idx) => `
+                <div class="glass feature-card" onclick="openSuiteModal(${idx})">
+                    <div class="feature-icon">${s.icon}</div>
+                    <h3>${s.title}</h3>
+                    <p>${s.desc}</p>
+                    <div class="feature-link">Inspect Module →</div>
+                </div>
+            `).join('');
+        }
+        function openSuiteModal(idx) {
+            const s = suiteItems[idx];
+            activeSuiteTitle = s.title;
+            document.getElementById('fm-icon').textContent = s.icon;
+            document.getElementById('fm-title').textContent = s.title;
+            document.getElementById('fm-desc').textContent = s.desc;
+            document.getElementById('fm-list').innerHTML = s.perks.map(p => `<li><span class="ok">✓</span>${p}</li>`).join('');
+            openModal('feature-modal');
+        }
+        function tryFeatureInChat() {
+            closeModal('feature-modal');
+            openChat();
+            sendQuick(`How should I configure ${activeSuiteTitle} for my active profile?`);
+        }
+
+        /* ================= PROFILES & ANALYZER ================= */
+        function getActiveProfile() {
+            return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
+        }
+
+        function renderProfilesUI() {
+            const sel = document.getElementById('profile-select');
+            sel.innerHTML = state.profiles.map(p => `<option value="${p.id}" ${p.id === state.activeProfileId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+
+            const p = getActiveProfile();
+            if (!p) return;
+            document.getElementById('an-name').value = p.name || '';
+            document.getElementById('an-industry').value = p.industry || '';
+            document.getElementById('an-products').value = p.products || '';
+            document.getElementById('an-goal').value = p.goal || '';
+
+            if (p.planHtml) {
+                document.getElementById('an-placeholder').classList.add('hidden');
+                document.getElementById('an-result').classList.remove('hidden');
+                document.getElementById('an-result-title').textContent = `${p.name} — ${p.industry}`;
+                document.getElementById('an-mode-tag').textContent = state.geminiKey ? 'Gemini AI Blueprint' : 'Built-In Executive Engine';
+                document.getElementById('an-result-body').innerHTML = p.planHtml;
+            } else {
+                document.getElementById('an-result').classList.add('hidden');
+                document.getElementById('an-placeholder').classList.remove('hidden');
+            }
+        }
+
+        function switchProfile(id) {
+            state.activeProfileId = id;
+            saveState();
+        }
+
+        function createNewProfile() {
+            const id = 'prof-' + Date.now();
+            state.profiles.push({ id, name: `New Venture ${state.profiles.length + 1}`, industry: 'Consulting', products: 'Advisory packages', goal: 'Acquire 10 enterprise clients', planHtml: '' });
+            state.activeProfileId = id;
+            saveState();
+            showToast('New business profile created.');
+        }
+
+        function deleteActiveProfile() {
+            if (state.profiles.length <= 1) { showToast('At least one profile is required.'); return; }
+            state.profiles = state.profiles.filter(p => p.id !== state.activeProfileId);
+            state.activeProfileId = state.profiles[0].id;
+            saveState();
+            showToast('Profile deleted.');
+        }
+
+        function saveProfileOnly() {
+            const p = getActiveProfile();
+            p.name = document.getElementById('an-name').value.trim() || 'Untitled Business';
+            p.industry = document.getElementById('an-industry').value.trim() || 'General';
+            p.products = document.getElementById('an-products').value.trim();
+            p.goal = document.getElementById('an-goal').value.trim();
+            saveState();
+            showToast('Profile saved.');
+        }
+
+        function buildOfflinePlan(name, industry, products, goal) {
+            return `
+                <div class="plan-card"><h4>1. Positioning &amp; Offer Architecture</h4><p>Anchor <strong>${escapeHtml(name)}</strong> as a high-trust specialist in <strong>${escapeHtml(industry)}</strong> around <em>${escapeHtml(products)}</em>, with a clear flagship tier and fast-action guarantee.</p></div>
+                <div class="plan-card"><h4>2. Client Acquisition Engine</h4><p>Pair outbound warm referrals with proof-led case studies and frictionless booking/checkout links.</p></div>
+                <div class="plan-card"><h4>3. Revenue &amp; Retention Plays</h4><p>Introduce recurring bundles, onboarding check-ins, and VIP referral incentives aligned with: <strong>${escapeHtml(goal)}</strong>.</p></div>
+                <div class="plan-card"><h4>4. 30-Day Execution Cadence</h4><p><strong>Week 1:</strong> Offer polish • <strong>Week 2:</strong> Proof &amp; outreach • <strong>Week 3:</strong> Conversion sprint • <strong>Week 4:</strong> Margin &amp; renewal review.</p></div>
+            `;
+        }
+
+        document.getElementById('analyzer-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const p = getActiveProfile();
+            p.name = document.getElementById('an-name').value.trim();
+            p.industry = document.getElementById('an-industry').value.trim();
+            p.products = document.getElementById('an-products').value.trim();
+            p.goal = document.getElementById('an-goal').value.trim();
+
+            document.getElementById('an-placeholder').classList.add('hidden');
+            document.getElementById('an-result').classList.add('hidden');
+            document.getElementById('an-loading').classList.remove('hidden');
+
+            let html = '';
+            if (state.geminiKey) {
+                try {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+                    const prompt = `Create a concise 4-part executive business plan for ${p.name} (${p.industry}). Offers: ${p.products}. Goal: ${p.goal}. Use headings: Positioning, Acquisition, Retention, 30-Day Plan.`;
+                    const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] }) });
+                    const data = await resp.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) html = `<div class="plan-card">${escapeHtml(text).replace(/\n/g, '<br>')}</div>`;
+                } catch { html = ''; }
+            }
+            if (!html) html = buildOfflinePlan(p.name, p.industry, p.products, p.goal);
+
+            p.planHtml = html;
+            document.getElementById('an-loading').classList.add('hidden');
+            saveState();
+            showToast('Growth plan generated & saved.');
+        });
+
+        function exportProfilesJSON() {
+            downloadFile('nexus-business-profiles.json', JSON.stringify(state.profiles, null, 2), 'application/json');
+        }
+
+        function importProfilesJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (!Array.isArray(parsed) || !parsed.length) throw new Error();
+                    state.profiles = parsed;
+                    state.activeProfileId = parsed[0].id || 'prof-1';
+                    saveState();
+                    showToast('Profiles imported.');
+                } catch { showToast('Invalid JSON file.'); }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function discussActiveProfile() {
+            const p = getActiveProfile();
+            openChat();
+            sendQuick(`Review my active profile "${p.name}" (${p.industry}) and goal: ${p.goal}`);
+        }
+
+        /* ================= CRM & INVOICES ================= */
+        let crmTab = 'clients';
+        const statusOrder = ['Paid', 'Pending', 'Overdue'];
+
+        function switchCrmTab(tab) {
+            crmTab = tab;
+            document.getElementById('tab-clients').classList.toggle('active', tab === 'clients');
+            document.getElementById('tab-invoices').classList.toggle('active', tab === 'invoices');
+            document.getElementById('client-form').classList.toggle('hidden', tab !== 'clients');
+            document.getElementById('invoice-form').classList.toggle('hidden', tab !== 'invoices');
+            renderCrm();
+        }
+
+        function resetClientForm() {
+            document.getElementById('client-form').reset();
+            document.getElementById('client-edit-id').value = '';
+            document.getElementById('client-form-title').textContent = 'Add Client';
+        }
+        function resetInvoiceForm() {
+            document.getElementById('invoice-form').reset();
+            document.getElementById('invoice-edit-id').value = '';
+            document.getElementById('invoice-form-title').textContent = 'Create Invoice';
+        }
+
+        document.getElementById('client-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('client-edit-id').value;
+            const rec = {
+                id: id || 'cl-' + Date.now(),
+                name: document.getElementById('cl-name').value.trim(),
+                email: document.getElementById('cl-email').value.trim(),
+                value: Number(document.getElementById('cl-value').value) || 0,
+                status: document.getElementById('cl-status').value
+            };
+            if (id) state.clients = state.clients.map(c => c.id === id ? rec : c);
+            else state.clients.unshift(rec);
+            resetClientForm();
+            saveState();
+            showToast('Client saved.');
+        });
+
+        document.getElementById('invoice-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('invoice-edit-id').value;
+            const rec = {
+                id: id || 'inv-' + Date.now(),
+                client: document.getElementById('inv-client').value.trim(),
+                item: document.getElementById('inv-item').value.trim(),
+                amount: Number(document.getElementById('inv-amount').value) || 0,
+                status: document.getElementById('inv-status').value
+            };
+            if (id) state.invoices = state.invoices.map(i => i.id === id ? rec : i);
+            else state.invoices.unshift(rec);
+            resetInvoiceForm();
+            saveState();
+            showToast('Invoice saved.');
+        });
+
+        function editClient(id) {
+            const c = state.clients.find(x => x.id === id);
+            if (!c) return;
+            switchCrmTab('clients');
+            document.getElementById('client-edit-id').value = c.id;
+            document.getElementById('cl-name').value = c.name;
+            document.getElementById('cl-email').value = c.email;
+            document.getElementById('cl-value').value = c.value;
+            document.getElementById('cl-status').value = c.status;
+            document.getElementById('client-form-title').textContent = 'Edit Client';
+        }
+
+        function editInvoice(id) {
+            const inv = state.invoices.find(x => x.id === id);
+            if (!inv) return;
+            switchCrmTab('invoices');
+            document.getElementById('invoice-edit-id').value = inv.id;
+            document.getElementById('inv-client').value = inv.client;
+            document.getElementById('inv-item').value = inv.item;
+            document.getElementById('inv-amount').value = inv.amount;
+            document.getElementById('inv-status').value = inv.status;
+            document.getElementById('invoice-form-title').textContent = 'Edit Invoice';
+        }
+
+        function cycleStatus(collection, id) {
+            const list = state[collection];
+            const item = list.find(x => x.id === id);
+            if (!item) return;
+            item.status = statusOrder[(statusOrder.indexOf(item.status) + 1) % statusOrder.length];
+            saveState();
+        }
+
+        function deleteRecord(collection, id) {
+            state[collection] = state[collection].filter(x => x.id !== id);
+            saveState();
+            showToast('Record removed.');
+        }
+
+        function renderCrm() {
+            const q = (document.getElementById('crm-search').value || '').toLowerCase();
+            const f = document.getElementById('crm-filter').value;
+
+            const sumBy = (status) => state.invoices.filter(i => i.status === status).reduce((a, b) => a + Number(b.amount || 0), 0);
+            const paid = sumBy('Paid');
+            const pending = sumBy('Pending');
+            const overdue = sumBy('Overdue');
+
+            document.getElementById('kpi-clients').textContent = state.clients.length;
+            document.getElementById('kpi-paid').textContent = `$${paid.toLocaleString()}`;
+            document.getElementById('kpi-pending').textContent = `$${pending.toLocaleString()}`;
+            document.getElementById('kpi-overdue').textContent = `$${overdue.toLocaleString()}`;
+
+            document.getElementById('stat-profiles').textContent = state.profiles.length;
+            document.getElementById('stat-revenue').textContent = `$${paid.toLocaleString()}`;
+            document.getElementById('stat-clients').textContent = state.clients.length;
+            document.getElementById('stat-receipts').textContent = state.receipts.length;
+
+            const thead = document.getElementById('crm-thead');
+            const tbody = document.getElementById('crm-tbody');
+
+            if (crmTab === 'clients') {
+                thead.innerHTML = '<tr><th>Client</th><th>Value</th><th>Status</th><th>Actions</th></tr>';
+                const rows = state.clients.filter(c => (f === 'all' || c.status === f) && (`${c.name} ${c.email}`.toLowerCase().includes(q)));
+                tbody.innerHTML = rows.length ? rows.map(c => `
+                    <tr>
+                        <td><strong>${escapeHtml(c.name)}</strong><br><span style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(c.email)}</span></td>
+                        <td>$${Number(c.value).toLocaleString()}</td>
+                        <td><span class="pill pill-${c.status.toLowerCase()}" onclick="cycleStatus('clients','${c.id}')">${c.status}</span></td>
+                        <td style="white-space:nowrap;">
+                            <button type="button" class="btn btn-glass btn-xs" onclick="editClient('${c.id}')">Edit</button>
+                            <button type="button" class="btn btn-danger btn-xs" onclick="deleteRecord('clients','${c.id}')">Del</button>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="4" style="color:var(--text-muted); text-align:center;">No matching clients.</td></tr>';
+            } else {
+                thead.innerHTML = '<tr><th>Invoice</th><th>Amount</th><th>Status</th><th>Actions</th></tr>';
+                const rows = state.invoices.filter(i => (f === 'all' || i.status === f) && (`${i.client} ${i.item}`.toLowerCase().includes(q)));
+                tbody.innerHTML = rows.length ? rows.map(i => `
+                    <tr>
+                        <td><strong>${escapeHtml(i.client)}</strong><br><span style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(i.item)}</span></td>
+                        <td>$${Number(i.amount).toLocaleString()}</td>
+                        <td><span class="pill pill-${i.status.toLowerCase()}" onclick="cycleStatus('invoices','${i.id}')">${i.status}</span></td>
+                        <td style="white-space:nowrap;">
+                            <button type="button" class="btn btn-glass btn-xs" onclick="editInvoice('${i.id}')">Edit</button>
+                            <button type="button" class="btn btn-danger btn-xs" onclick="deleteRecord('invoices','${i.id}')">Del</button>
+                        </td>
+                    </tr>
+                `).join('') : '<tr><td colspan="4" style="color:var(--text-muted); text-align:center;">No matching invoices.</td></tr>';
+            }
+        }
+
+        function exportCrmCSV() {
+            const lines = ['Type,NameOrClient,DetailOrEmail,Amount,Status'];
+            state.clients.forEach(c => lines.push(`Client,"${c.name}","${c.email}",${c.value},${c.status}`));
+            state.invoices.forEach(i => lines.push(`Invoice,"${i.client}","${i.item}",${i.amount},${i.status}`));
+            downloadFile('nexus-crm-invoices.csv', lines.join('\n'), 'text/csv');
+        }
+
+        /* ================= SUBSCRIPTIONS & LUHN CHECKOUT ================= */
+        let annualBilling = false;
+        let currentPlan = 'Growth VIP';
+        let currentMethod = 'PayPal';
+        const pricingMap = { Starter: [29, 23], 'Growth VIP': [79, 63], Enterprise: [199, 159] };
+
+        function toggleBilling() {
+            annualBilling = !annualBilling;
+            document.getElementById('billing-switch').classList.toggle('active', annualBilling);
+            document.getElementById('lbl-monthly').style.color = annualBilling ? 'var(--text-muted)' : '#fff';
+            document.getElementById('lbl-annual').style.color = annualBilling ? '#fff' : 'var(--text-muted)';
+            Object.entries(pricingMap).forEach(([k, [m, a]]) => {
+                document.getElementById(`price-${k}`).innerHTML = `$${annualBilling ? a : m}<span>/mo</span>`;
+            });
+        }
+
+        function openCheckout(plan) {
+            currentPlan = plan;
+            const amt = annualBilling ? pricingMap[plan][1] : pricingMap[plan][0];
+            document.getElementById('co-plan').textContent = plan;
+            document.getElementById('co-cycle').textContent = annualBilling ? 'Annual Billing (20% Off)' : 'Monthly Billing';
+            document.getElementById('co-price').textContent = `$${amt}.00`;
+            document.getElementById('co-error').classList.add('hidden');
+            document.getElementById('co-form-view').classList.remove('hidden');
+            document.getElementById('co-processing').classList.add('hidden');
+            document.getElementById('co-receipt-view').classList.add('hidden');
+            openModal('checkout-modal');
+        }
+
+        function selectPayMethod(btn) {
+            document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            currentMethod = btn.dataset.method;
+            const isCard = currentMethod === 'MasterCard';
+            document.getElementById('co-card-fields').classList.toggle('hidden', !isCard);
+            document.getElementById('co-wallet-fields').classList.toggle('hidden', isCard);
+            document.getElementById('co-wallet-label').textContent = `${currentMethod} Email`;
+            document.getElementById('co-submit-btn').textContent = `Pay with ${currentMethod}`;
+            document.getElementById('co-wallet-email').required = !isCard;
+            document.getElementById('co-error').classList.add('hidden');
+        }
+
+        function isValidLuhn(numStr) {
+            const digits = numStr.replace(/\D/g, '');
+            if (digits.length < 13 || digits.length > 19) return false;
+            let sum = 0, alt = false;
+            for (let i = digits.length - 1; i >= 0; i--) {
+                let n = Number(digits[i]);
+                if (alt) { n *= 2; if (n > 9) n -= 9; }
+                sum += n;
+                alt = !alt;
+            }
+            return sum % 10 === 0;
+        }
+
+        document.getElementById('checkout-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('co-error');
+            if (currentMethod === 'MasterCard') {
+                const cardNum = document.getElementById('co-card-num').value;
+                const exp = document.getElementById('co-card-exp').value.trim();
+                const cvc = document.getElementById('co-card-cvc').value.trim();
+                if (!isValidLuhn(cardNum)) {
+                    errEl.textContent = 'Invalid card number (failed Luhn check). Try 5412 7512 3412 3456.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                if (!/^\d{2}\/\d{2}$/.test(exp) || !/^\d{3,4}$/.test(cvc)) {
+                    errEl.textContent = 'Enter a valid MM/YY expiry and 3-4 digit CVC.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+            }
+            errEl.classList.add('hidden');
+            document.getElementById('co-form-view').classList.add('hidden');
+            document.getElementById('co-processing').classList.remove('hidden');
+
+            setTimeout(() => {
+                const amt = annualBilling ? pricingMap[currentPlan][1] : pricingMap[currentPlan][0];
+                const rec = {
+                    id: 'NX-' + Math.floor(100000 + Math.random() * 899999),
+                    date: new Date().toLocaleDateString(),
+                    plan: currentPlan,
+                    method: currentMethod,
+                    amount: `$${amt}.00`
+                };
+                state.receipts.unshift(rec);
+                saveState();
+                showReceiptView(rec);
+            }, 900);
+        });
+
+        function showReceiptView(rec) {
+            document.getElementById('rc-id').textContent = rec.id;
+            document.getElementById('rc-date').textContent = rec.date;
+            document.getElementById('rc-plan').textContent = rec.plan;
+            document.getElementById('rc-method').textContent = rec.method;
+            document.getElementById('rc-amount').textContent = rec.amount;
+            document.getElementById('co-form-view').classList.add('hidden');
+            document.getElementById('co-processing').classList.add('hidden');
+            document.getElementById('co-receipt-view').classList.remove('hidden');
+            openModal('checkout-modal');
+        }
+
+        function renderReceipts() {
+            const tb = document.getElementById('receipts-tbody');
+            if (!state.receipts.length) {
+                tb.innerHTML = '<tr><td colspan="6" style="color:var(--text-muted); text-align:center;">No receipts yet. Complete a plan checkout above.</td></tr>';
+                return;
+            }
+            tb.innerHTML = state.receipts.map((r, i) => `
+                <tr>
+                    <td><strong>${escapeHtml(r.id)}</strong></td>
+                    <td>${escapeHtml(r.date)}</td>
+                    <td>${escapeHtml(r.plan)}</td>
+                    <td>${escapeHtml(r.method)}</td>
+                    <td style="color:var(--gold); font-weight:700;">${escapeHtml(r.amount)}</td>
+                    <td><button type="button" class="btn btn-glass btn-xs" onclick="viewSavedReceipt(${i})">View / Print</button></td>
+                </tr>
+            `).join('');
+        }
+        function viewSavedReceipt(idx) { if (state.receipts[idx]) showReceiptView(state.receipts[idx]); }
+
+        /* ================= AUTH & SETTINGS ================= */
+        function syncAuthModal() {
+            const box = document.getElementById('auth-signed-in');
+            if (state.session) {
+                box.classList.remove('hidden');
+                document.getElementById('auth-user-display').textContent = `${state.session.name} (${state.session.email})`;
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+        document.getElementById('auth-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.session = {
+                name: document.getElementById('auth-name').value.trim(),
+                email: document.getElementById('auth-email').value.trim()
+            };
+            saveState();
+            closeModal('auth-modal');
+            showToast('Demo session saved.');
+        });
+        function signOutUser() { state.session = null; saveState(); syncAuthModal(); showToast('Signed out.'); }
+
+        document.getElementById('settings-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.geminiKey = document.getElementById('cfg-gemini-key').value.trim();
+            saveState();
+            closeModal('settings-modal');
+            showToast('Settings saved.');
+        });
+        function clearGeminiKey() {
+            document.getElementById('cfg-gemini-key').value = '';
+            state.geminiKey = '';
+            saveState();
+            showToast('API key cleared.');
+        }
+
+        /* ================= HANDOVER BACKUP & RESET ================= */
+        function exportFullWorkspace() {
+            const copy = Object.assign({}, state, { geminiKey: '' });
+            downloadFile('nexus-workspace-backup.json', JSON.stringify(copy, null, 2), 'application/json');
+        }
+        function importFullWorkspace(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    if (!data || !Array.isArray(data.profiles)) throw new Error();
+                    state = Object.assign(defaultState(), data, { geminiKey: state.geminiKey });
+                    saveState();
+                    showToast('Full workspace restored.');
+                } catch { showToast('Invalid backup file.'); }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+        function resetDemoData() {
+            state = defaultState();
+            saveState();
+            closeModal('handover-modal');
+            showToast('Demo workspace reset.');
+        }
+
+        /* ================= WORKSPACE-AWARE AI ASSISTANT ================= */
+        const chatHistory = [];
+        function openChat() { document.getElementById('chat-drawer').classList.add('open'); document.getElementById('chat-input').focus(); }
+        function closeChat() { document.getElementById('chat-drawer').classList.remove('open'); }
+        function toggleChat() { document.getElementById('chat-drawer').classList.toggle('open'); }
+        function sendQuick(text) { document.getElementById('chat-input').value = text; handleChat(text); }
+
+        function appendMsg(role, html) {
+            const box = document.getElementById('chat-messages');
+            const d = document.createElement('div');
+            d.className = `msg ${role}`;
+            d.innerHTML = html;
+            box.appendChild(d);
+            box.scrollTop = box.scrollHeight;
+            return d;
+        }
+
+        document.getElementById('chat-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const v = document.getElementById('chat-input').value.trim();
+            if (v) handleChat(v);
+        });
+
+        function buildWorkspaceContext() {
+            const p = getActiveProfile();
+            const paid = state.invoices.filter(i => i.status === 'Paid').reduce((a, b) => a + Number(b.amount || 0), 0);
+            const overdue = state.invoices.filter(i => i.status === 'Overdue').reduce((a, b) => a + Number(b.amount || 0), 0);
+            return `Active Profile: ${p.name} (${p.industry}), Goal: ${p.goal}. Clients: ${state.clients.length}, Paid Invoices: $${paid}, Overdue Invoices: $${overdue}, Receipts: ${state.receipts.length}.`;
+        }
+
+        function localAssistantReply(q) {
+            const p = getActiveProfile();
+            const paid = state.invoices.filter(i => i.status === 'Paid').reduce((a, b) => a + Number(b.amount || 0), 0);
+            const overdue = state.invoices.filter(i => i.status === 'Overdue').reduce((a, b) => a + Number(b.amount || 0), 0);
+            const low = q.toLowerCase();
+            if (low.includes('kpi') || low.includes('summary') || low.includes('profile')) {
+                return `<strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.industry)}) currently has <strong>${state.clients.length}</strong> clients, <strong>$${paid.toLocaleString()}</strong> in paid invoices, and <strong>$${overdue.toLocaleString()}</strong> overdue.`;
+            }
+            if (low.includes('invoice') || low.includes('reminder')) {
+                return `Suggested follow-up for <strong>${escapeHtml(p.name)}</strong>: "Hi team, sharing a friendly reminder regarding your open balance so we can keep deliverables on schedule. Let me know if you need a revised link."`;
+            }
+            return `For <strong>${escapeHtml(p.name)}</strong>, prioritize one high-margin offer, follow up on overdue invoices ($${overdue.toLocaleString()}), and run a 2-week referral push tied to: <em>${escapeHtml(p.goal)}</em>.`;
+        }
+
+        async function handleChat(userText) {
+            document.getElementById('chat-input').value = '';
+            appendMsg('user', escapeHtml(userText));
+            const typing = appendMsg('bot', 'Thinking...');
+            const ctx = buildWorkspaceContext();
+
+            if (state.geminiKey) {
+                try {
+                    chatHistory.push({ role: 'user', parts: [{ text: `${ctx}\nUser: ${userText}` }] });
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+                    const resp = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            systemInstruction: { parts: [{ text: 'You are NEXUS AI Assistant, a concise executive business advisor. Use the workspace context naturally.' }] },
+                            contents: chatHistory
+                        })
+                    });
+                    const data = await resp.json();
+                    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (reply) {
+                        chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+                        typing.innerHTML = escapeHtml(reply).replace(/\n/g, '<br>');
+                        return;
+                    }
+                } catch {}
+            }
+            typing.innerHTML = localAssistantReply(userText);
+        }
+
+        /* ================= HELPERS & INIT ================= */
+        function escapeHtml(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function downloadFile(filename, content, mime) {
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename; a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function renderAll() {
+            const badge = document.getElementById('session-badge');
+            badge.textContent = state.session ? `Signed In: ${state.session.name}` : 'Client-Ready Workspace • Ready for Deployment';
+            document.getElementById('auth-nav-btn').textContent = state.session ? state.session.name.split(' ')[0] : 'Account';
+            document.getElementById('chat-context-lbl').textContent = `● ${getActiveProfile().name}`;
+            renderProfilesUI();
+            renderCrm();
+            renderReceipts();
+        }
+
+        renderSuite();
+        renderAll();
+    </script>
+</body>
+</html>
